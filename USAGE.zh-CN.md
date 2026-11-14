@@ -3,7 +3,7 @@
 > 本文件为 lvsea-draw 的中文补充层。技能正文以同目录 SKILL.md 为准。
 
 ## 一、触发条件 / 调用方式
-当用户需要用 lvsea-draw 相关能力处理任务时调用本技能。新增 Mermaid 触发边界包括：“Mermaid 已经画出来但太寡淡”“换 Mermaid 主题/配色”“把 Mermaid 渲染成 SVG/PNG/ASCII”“批量美化 `.mmd`”。这类请求进入 `mermaid-polish`，优先使用本机 `pretty-mermaid` provider；明确要品牌规范、可访问 HTML/SVG 或 `.drawio` 时，格式路由优先。
+当用户需要用 lvsea-draw 相关能力处理任务时调用本技能。静态科研/统计图（箱线图、ROC、PCA、相关性矩阵、显著性标注、多面板）进入 `statistical-chart`；dashboard、筛选、联动等交互需求仍走 `interactive-widget`。Mermaid 已经能渲染但太寡淡、换主题/配色、输出 SVG/PNG/ASCII 或批量美化 `.mmd` 时进入 `mermaid-polish`；明确要品牌规范、可访问 HTML/SVG 或 `.drawio` 时，格式路由优先。
 
 典型触发表达（示例）：
 - “帮我用 lvsea-draw 处理这个任务”
@@ -33,6 +33,22 @@ Mermaid 已经能渲染，但颜色太淡、边线不清，请用 mermaid-polish
 ```text
 按品牌规范把 Mermaid 重绘成可访问的自包含 HTML，并另外保留一份主题化 SVG。
 ```
+
+### 科研/统计图表调用示例
+
+```text
+用这份实验数据按组别生成箱线图，保留数据字段和单位；先确认显著性检验方法，不要默认套用自动 P 值。
+```
+
+```text
+用模型预测结果绘制 ROC 和校准曲线，导出 PNG；记录输入列和实际返回的附件。
+```
+
+```text
+把这几个统计图排成 2×2 多面板图，并检查中文标签、图例和裁切。
+```
+
+静态图路由会调用独立 `pro-chart` provider；路由配置不代表 Python 依赖已安装或已实际运行。缺 provider 时报告缺失能力，不静默安装依赖。当前 provider 的显著性标注使用自动检验，研究结论须先确认方法并独立复核；`chart_script_{timestamp}.py` 当前未实现，不得作为默认产物承诺。
 
 ## 三、使用说明 / 推荐工作流程
 1. 先确认用户真实目标与验收标准。

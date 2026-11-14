@@ -1,6 +1,6 @@
 # lvsea-draw
 
-中文优先的架构图、流程图、Mermaid 美化、可视化图和技术解释图总调度 Skill。它不把所有绘图工具硬拼成一个渲染器，而是根据用户意图、事实来源、编辑格式、交互要求和质量风险，把任务派发给最合适的本地 Skill、MCP 或工程库，再统一完成验证与交付。
+中文优先的架构图、流程图、科研统计图、Mermaid 美化、信息图和技术解释图总调度 Skill。它不把所有绘图工具硬拼成一个渲染器，而是根据用户意图、事实来源、编辑格式、交互要求和质量风险，把任务派发给最合适的本地 Skill、MCP 或工程库，再统一完成验证与交付。
 
 ## 定位
 
@@ -9,6 +9,7 @@ lvsea-draw 是一个垂类 Agent 派发层，核心职责是：
 - 选择正确的图形语义，而不是所有请求都画成流程图。
 - 在 Archify、Fireworks、Draw.io、Drawnix、Excalidraw、Technical Explainer、Generative UI、Understand Anything、AI Animation 和文档排版路线之间做选择。
 - 对 Mermaid 已能渲染但主题寡淡、配色弱、边线和标签不清的请求，优先派发 `mermaid-polish`，使用 Pretty Mermaid 生成有主题的 SVG、PNG 或终端 ASCII；保留 `.mmd` 源文件。
+- 静态科研/统计图（箱线图、ROC、PCA、相关性矩阵、显著性标注和多面板）派发到独立 `pro-chart` provider；交互 dashboard/chart 仍由 `interactive-widget` 处理。
 - 默认保留可编辑源文件，导出的 HTML、SVG、PNG、GIF、图片组或 PPT 作为派生物；静态 SVG/HTML 图形再追加一份原生可编辑 PPTX 伴随物。
 - 对事实、结构、几何、渲染、交互和视觉质量分层验收。
 - 工具、MCP、浏览器或凭据缺失时透明降级，不把“文件存在”写成“已经跑通”。
@@ -48,7 +49,8 @@ Use $lvsea-draw to route this request and deliver an editable, validated diagram
 | 白板、思维导图、自由画 | Drawnix | 白板会话、.drawnix/JSON/PNG |
 | 手绘视觉论证 | Excalidraw Diagram | .excalidraw JSON、证据卡片、教学结构 |
 | 仓库或论文的成套技术解读图 | Technical Explainer Illustrator | 来源清单、事实台账、视觉计划、图片组、QA |
-| 交互式小组件和数据图 | Generative UI MCP | 单文件 HTML、SVG、Chart.js、widget |
+| 交互式小组件和 dashboard | Generative UI MCP | 单文件 HTML、SVG、Chart.js、widget |
+| 静态科研/统计数据图 | 独立 `pro-chart` provider | PNG；按请求输出 PDF/SVG；统计附件仅在实际生成时交付 |
 | 信息图和数据故事 | AntV Infographic；缺失时 diagram-design 或精确 SVG | Infographic DSL、HTML/SVG、PNG |
 | 科普演示和动画 HTML | AI Animation / science-content-ppt | 仿 PPT 轮播、流程动画、录屏网页 |
 | 图解嵌入一页纸、PPT、白皮书 | Kami 或本机文档 Skill | HTML/PDF/PPT/Slides 内嵌图解 |
@@ -75,8 +77,9 @@ python scripts/emit_editable_pptx.py path/to/diagram.svg `
 - **AntV Infographic**：把“信息图/数据故事/对比/时间线/漏斗/金字塔/列表”识别为信息结构任务，保留 DSL 源文件；AntV 运行时未实际可用时，按 provider policy 降级到 diagram-design 或精确 SVG，不伪造渲染状态。
 - **Agents365 drawio-skill**：成为 editable-drawio 的优先 provider，覆盖 Mermaid、代码库、Terraform/Kubernetes、SQL/OpenAPI、C4、多页 `.drawio`、自检/自动修复和导出验证；桌面 CLI、Graphviz、版本和真实导出仍需现场探测。
 - **cathrynlavery diagram-design**：新增 editorial-diagram 路由，优先静态、自包含、可访问和品牌可控的 HTML/SVG；先选语义模式和密度，再处理 style guide、尺寸和可选动效。
+- **pro-chart**：新增 `statistical-chart` 路由，承接静态科研/统计数据图，与交互图表和信息图分开；仅在独立 provider 可发现、依赖可用时派发，不复制引擎代码。
 
-三份上游只贡献方法、路由和质量规则，不复制上游源码、模板、图片、图标库或品牌资产。固定研究版本见 [references/source-matrix.md](references/source-matrix.md)。
+AntV Infographic、Agents365 drawio-skill 和 diagram-design 的公开上游只贡献方法、路由和质量规则，不复制上游源码、模板、图片、图标库或品牌资产。`pro-chart` 是用户提供的独立 provider，本仓库只保留路由与适配说明。固定来源和能力边界见 [references/source-matrix.md](references/source-matrix.md)。
 
 ### Mermaid 美化示例
 
@@ -103,6 +106,10 @@ python scripts/emit_editable_pptx.py path/to/diagram.svg `
 ### 5. 科研工艺流程图汇报
 
 输入制造工艺或科研流程文字，先按流程/信息图路由生成可核对的 SVG/HTML/PNG，再追加一份可编辑 PPTX，保留湿基、分流比例、温度段和能耗结论等原始数字；PPTX 首张幻灯片另做渲染回读。
+
+### 6. 实验数据统计图
+
+输入真实实验数据或模型结果，按箱线图、ROC、PCA、相关性矩阵或组合图需求派发 `statistical-chart`。先核对字段、单位和数据来源；显著性标注必须明确并复核检验方法，不把 provider 的默认自动检验写成已验证结论。
 
 ## 质量与验收
 
@@ -150,6 +157,8 @@ python C:\Users\rabbit\.codex\skills\.system\skill-creator\scripts\quick_validat
 validate_skill.py 属于外部治理工具，不同版本可能带有其维护者自己的 Skill 名称约束；对本仓库应结合 quick_validate.py、触发评估、安装模拟和 Test-SkillInstall.ps1 一起判断，不能把单项失败误写成渲染器失败。
 
 ## Troubleshooting
+
+- 如果科研统计图 provider 或依赖不可用，报告缺失能力，不静默安装；若用户要求 dashboard 或筛选交互，再转 `interactive-widget`。
 
 - 如果 Mermaid provider 不可用，保留 .mmd 源文件，并转为 diagram-design 或精确 SVG 路线；不要声称已经生成主题 SVG。
 - 如果输出太淡，先指定 github-light、zinc-light、nord-light 或 dracula 等主题，再调整间距、边线对比度和标签长度。

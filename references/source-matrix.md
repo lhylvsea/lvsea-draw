@@ -1,4 +1,4 @@
-# 上游能力矩阵
+# 来源能力矩阵
 
 研究日期：2026-11-01（既有来源快照保留原研究版本）。用户给出的 excalidraw-diagram-skill 链接重复出现一次，按一个来源处理。下表记录的是能力抽取，不是把上游源码或素材打包进 lvsea-draw。
 
@@ -22,6 +22,7 @@
 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)，e48df3fb | 27 种静态图类型；语义模式优先；自包含 HTML、可访问 SVG、尺寸/受众/细节调节；品牌 style guide 首次确认门；Mermaid/Draw.io 重绘与可选可访问动效 | 不复制模板、图标、品牌资产或上游默认主题；不把“静态结构检查”当作浏览器/图片视觉通过 | editorial-diagram |
 | [imxv/Pretty-mermaid-skills](https://github.com/imxv/Pretty-mermaid-skills)，e234ab73 | 基于 `beautiful-mermaid` 的本地无浏览器渲染；15 个主题；Flowchart、Sequence、State、Class、ER、XY Chart 六类图；SVG、PNG、ASCII/Unicode、批量渲染；显式颜色角色与布局间距参数 | 不复制上游脚本、运行时、主题图库、示例图或 npm 依赖；不静默联网安装；不把主题成功当成语义、事实或视觉验收成功 | mermaid-polish |
 | [ppt-master](https://cnb.cool/lvsea2008/ppt-master)，本机快照 2026-08-18 | SVG 到原生 DrawingML PPTX、`flat` 结构、转换 trace、PPTX postflight 和 SVG quality checker；适合把静态科研/技术图追加为可编辑汇报页 | 不把图片嵌入 PPT 冒充原生编辑；不把未发现的本地安装、字体或 LibreOffice/Poppler 预览写成已验证；不复制上游脚本或模板 | editable-pptx-companion |
+| 用户提供的 `pro-chart`（v1.0.0，本机只读审阅） | 23 种静态数据/统计图与多面板绘图；Python API 为 `plot()` / `plot_combo()` | 不复制代码进 lvsea-draw；当前来源未附许可证；自动显著性检验未经验证；只承诺实际返回的文件 | statistical-chart |
 
 ## 组合原则
 
@@ -38,4 +39,4 @@
 
 ## 研究边界
 
-上游 README、SKILL.md、参考文档和当前公开仓库只用于识别能力与边界。没有在本次研究中把所有上游运行时都实际部署；实际调用、端口、浏览器、MCP、模型和第三方依赖以本地适配器探测和本次任务验证为准。
+上游 README、SKILL.md、参考文档、当前公开仓库和用户提供的本地 provider 只用于识别能力与边界。没有在本次研究中把所有运行时都实际部署；实际调用、端口、浏览器、MCP、模型和第三方依赖以本地适配器探测和本次任务验证为准。

@@ -14,6 +14,8 @@
 
 ## 决策树
 
+- 明确要求静态科研/统计数据图，或点名箱线图、ROC、PCA、相关性矩阵、生存曲线、显著性检验等：`statistical-chart`。若同时要求 dashboard、筛选、联动或浏览器交互，改走 `interactive-widget`。
+
 新增路由的优先级规则：
 
 - 明确要求信息图、数据故事、信息长图、对比/时间线/漏斗/金字塔/列表信息图或 Infographic DSL：`infographic-composition`。
@@ -30,7 +32,7 @@
 5. 输入真实代码并要求系统地图、调用链、数据流、生命周期或架构评审：evidence-architecture。
 6. 明确要求 SVG、PNG、UML、ER、GIF、几何可靠、离线交互 HTML：precise-technical-graphic。
 7. 明确要求论文/README/报告/仓库转成多张 16:9 技术解读图：explainer-image-set。
-8. 明确要求 dashboard、chart、calculator、widget、轻量 HTML/SVG：interactive-widget。
+8. 明确要求交互 dashboard、Chart.js、calculator、widget、轻量 HTML/SVG：interactive-widget；静态数据图见上方 `statistical-chart` 规则。
 9. 明确要求动画网页、仿 PPT、录屏配套流程演示：animated-explainer-html。
 10. 图解属于一页纸、PPT、白皮书、报告或 landing page：editorial-document，并把图形子任务交给更合适的路由。
 11. 明确要开发可编辑图产品、节点/边/端口/事件和业务交互：custom-graph-application。
@@ -47,6 +49,7 @@
 | precise-technical-graphic | preview-and-qa、editorial-document | 不要把结构检查等同视觉通过 |
 | editable-drawio | preview-and-qa、editorial-document | 不要在没有会话时声称实时预览 |
 | mermaid-polish | editorial-diagram、precise-technical-graphic、editable-drawio | 不要把主题渲染成功等同于事实、关系或视觉验收通过 |
+| statistical-chart | editorial-document | 保留真实数据来源；显著性方法单独核验；交互需求转 interactive-widget |
 | whiteboard-workbench | editable-drawio、evidence-architecture | 不要让浏览器缓存成为唯一资产 |
 | handdrawn-argument | explainer-image-set、preview-and-qa | 不要用装饰替代关系和证据 |
 | explainer-image-set | evidence-architecture、precise-technical-graphic | 不要让生成图承载精确事实 |
@@ -66,6 +69,11 @@
 | editable-drawio | Agents365 `drawio-skill` | `bruce-drawio`、Draw.io MCP | `.drawio` 是源文件；CLI/Graphviz/版本/导出逐项探测 |
 | editorial-diagram | `diagram-design` | infographic-composition、precise-technical-graphic、editorial-document | 先语义模式、密度和 style guide，再输出自包含 HTML/SVG |
 | mermaid-polish | `pretty-mermaid` | diagram-design、Fireworks、drawio-skill | 保留 `.mmd`；实际探测 Node/provider、主题、PNG/ASCII 和视觉回读，不静默联网安装 |
+| statistical-chart | 独立 `pro-chart` Skill/provider | 已探测的本机 Python 绘图库；交互需求转 `interactive-widget` | 不 vendoring 未确认许可的代码；保留真实数据来源；默认自动显著性检验未经验证不得用于研究结论 |
+
+### 科研统计图
+
+实验分组、模型评估或论文图表：`statistical-chart` 读取独立 `pro-chart` provider，保留数据来源和字段映射，再核对图片、格式、分辨率与标签。P 值/显著性必须先确定统计方法；provider 的 `sig_pairs` 使用自动检验且没有 `test_type` 参数，不能把默认结果当作已验证结论。需要交互筛选时转 `interactive-widget`；需要嵌入 PPT/报告时由 `editorial-document` 负责版式。
 
 ## 统一派发协议
 

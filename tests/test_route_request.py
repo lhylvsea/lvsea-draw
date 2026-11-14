@@ -75,6 +75,25 @@ class RouteRequestTests(unittest.TestCase):
     def test_interactive_chart(self) -> None:
         self.assert_route("用真实数据做一个可交互的 Chart.js 经营指标组件", "interactive-widget")
 
+    def test_scientific_boxplot(self) -> None:
+        plan = build_plan("用三组真实数据画箱线图并标注显著性和 P 值")
+        self.assertEqual(plan["route"], "statistical-chart", plan)
+        self.assertEqual(plan["primary_executor"], "pro-chart")
+        self.assertIn("statistical method and assumptions are named before significance annotations are used", plan["validation"])
+        self.assertIn("statistics workbook/report only when actually returned by the provider", plan["output_contract"])
+
+    def test_scientific_ml_chart(self) -> None:
+        self.assert_route("用模型预测结果绘制 ROC 曲线和校准曲线", "statistical-chart")
+
+    def test_static_english_chart_type(self) -> None:
+        self.assert_route("Draw a static bar chart from the supplied experiment data", "statistical-chart")
+
+    def test_interactive_scientific_chart_stays_widget(self) -> None:
+        self.assert_route("做一个可交互的 ROC 曲线 dashboard", "interactive-widget")
+
+    def test_static_scientific_chart_stays_statistical(self) -> None:
+        self.assert_route("画一张静态 ROC 曲线，不需要交互", "statistical-chart")
+
     def test_interactive_timeline_stays_widget(self) -> None:
         self.assert_route("做一个可交互的时间线 HTML 组件", "interactive-widget")
 

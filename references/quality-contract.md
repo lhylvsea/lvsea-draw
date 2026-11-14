@@ -41,6 +41,7 @@
 | diagram-design | 自包含 HTML、可访问 SVG、必要时 PNG 和 style receipt |
 | Pretty Mermaid | `.mmd`、主题/颜色/间距记录、SVG，必要时 PNG 与 ASCII/Unicode |
 | 静态 SVG/HTML 视觉 | 原主图源、原生可编辑 PPTX 伴随文件、PPTX JSON 报告和转换 trace |
+| statistical-chart | 原始数据来源/字段映射、实际生成的 PNG/PDF/SVG；统计表或复现脚本只在确实生成时交付 |
 | X6 | 源码、运行入口、测试和导出样例 |
 
 ## 验证门
@@ -50,6 +51,8 @@
 Mermaid 美化必须额外检查：`.mmd` 源文件仍被保留，主题与颜色角色可追溯，SVG/PNG/ASCII 的输出格式与参数明确，长标签、CJK、箭头和边标签没有被裁切或遮挡；主题渲染通过不等于语义、事实和视觉验收通过。
 
 静态 SVG/HTML 视觉还必须检查：PPT Master 是否被实际发现、SVG quality 是否有 blocking error、PPTX 是否为原生 DrawingML 结构、文本/形状/图片对象数量、转换 trace、视觉预览状态和未转换内容边界。
+
+统计图必须额外核对：数据来源、列名、单位、分组和图型一致；显著性标注使用的方法、假设与多重比较处理已明确并复核。不得把 provider 的自动检验默认值当成有效研究结论，也不得声称生成了不存在的统计附件或复现脚本。
 
 ### 确定性检查
 

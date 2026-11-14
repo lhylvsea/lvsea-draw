@@ -93,6 +93,33 @@ ROUTES: dict[str, dict[str, Any]] = {
         "fallback": ["editorial-diagram", "precise-technical-graphic", "interactive-widget"],
         "provider_policy": "Prefer @antv/infographic or an installed AntV Infographic skill; otherwise fall back without claiming AntV rendering.",
     },
+    "statistical-chart": {
+        "executor": "pro-chart",
+        "patterns": [
+            (r"科研(?:统计)?图表|学术(?:统计)?图表|统计图表|统计分析图|出版级(?:图|图表)?|投稿级(?:图|图片)?|期刊(?:论文)?图|scientific\s+(?:chart|figure)|statistical\s+(?:chart|plot)|publication[- ]ready\s+(?:chart|figure)", 8),
+            (r"箱线图|箱形图|小提琴图|散点拟合|相关性矩阵|ROC(?:\s*(?:曲线|curve))?|DCA(?:\s*(?:曲线|curve))?|PCA|RDA|校准曲线|混淆矩阵|特征重要性|随机森林(?:特征)?重要性|生存曲线|森林图|热力图|热图|显著性(?:标注)?|P\s*值|p-value|SHAP(?:\s*(?:值|summary))?|calibration curve|confusion matrix|correlation matrix|box\s*plot|violin\s*plot|forest plot|survival curve", 7),
+            (r"柱状图|折线图|面积图|雷达图|桑基图|点图|散点图|组合图|多面板|bar\s+(?:chart|plot)|line\s+(?:chart|plot)|scatter\s+(?:chart|plot)", 6),
+        ],
+        "outputs": [
+            "original data source or documented input mapping",
+            "static PNG by default; PDF/SVG when requested",
+            "statistics workbook/report only when actually returned by the provider",
+            "reproduction script only when actually created",
+        ],
+        "validation": [
+            "input columns, units, groups, and data provenance match the request",
+            "statistical method and assumptions are named before significance annotations are used",
+            "provider output exists, is non-empty, and uses the requested format and resolution",
+            "CJK labels, legends, clipping, and visual readability are checked",
+            "run the editable PPTX companion flow when canonical SVG is emitted",
+        ],
+        "fallback": [],
+        "provider_policy": (
+            "Discover pro-chart and its Python dependencies separately; do not claim they are available or install them silently. "
+            "If unavailable, report the missing capability. Read references/statistical-chart-adapter.md before using "
+            "provider statistics or promising output artifacts."
+        ),
+    },
     "mermaid-polish": {
         "executor": "pretty-mermaid",
         "patterns": [
@@ -115,7 +142,7 @@ ROUTES: dict[str, dict[str, Any]] = {
     "interactive-widget": {
         "executor": "generative-ui-mcp",
         "patterns": [
-            (r"交互式|widget|组件|dashboard|图表|chart|计算器|滑块|数据可视化|矩阵|时间线", 5),
+            (r"可交互|交互式|widget|组件|dashboard|图表|chart|计算器|滑块|数据可视化|矩阵|时间线", 5),
             (r"html|svg|可嵌入|show-widget", 2),
         ],
         "outputs": ["single HTML/SVG widget", "optional Chart.js chart"],
@@ -293,6 +320,14 @@ def build_plan(text: str) -> dict[str, Any]:
         primary = "editorial-diagram"
         score = next((item[1] for item in scored if item[0] == primary), score)
         matched = next((item[2] for item in scored if item[0] == primary), matched)
+    elif (
+        re.search(r"可交互|交互式|dashboard|chart\.?js|交互组件", normalized)
+        and not re.search(r"(?:不要|不需要|无需|不是|非).{0,5}(?:交互|dashboard|chart)", normalized)
+        and any(item[0] == "statistical-chart" for item in scored)
+    ):
+        primary = "interactive-widget"
+        score = next((item[1] for item in scored if item[0] == primary), score)
+        matched = next((item[2] for item in scored if item[0] == primary), matched)
 
     ambiguous = not scored or score < 4 or (len(scored) > 1 and scored[0][1] - scored[1][1] < 1.5)
     generic_request = bool(re.fullmatch(r"(帮我)?(画个图|做个图|做可视化|画图|可视化)", normalized))
@@ -348,6 +383,7 @@ def build_plan(text: str) -> dict[str, Any]:
             "explainer-image-set",
             "precise-technical-graphic",
             "infographic-composition",
+            "statistical-chart",
             "editorial-diagram",
         },
     }
